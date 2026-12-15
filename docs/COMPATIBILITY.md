@@ -28,6 +28,7 @@ support does not establish dual-profile support for its removable slot or card.
 
 | Phone / ROM | Card | App version | Verified scope | Outside that scope |
 | --- | --- | --- | --- | --- |
+| OPPO PDPM00 / Android 12 (ColorOS) | Removable eUICC in physical slot 0 | 0.20.0-beta.7 / 55 lab (debug-signed) | Computer USB ADB; Shizuku started by computer ADB and by on-device wireless debugging (existing pairing, UID 2000); Telephony `telephony.0.0` opened, identity verified, two profiles read (Club enabled, Speedtest Travel disabled) | 8bercue in-app wireless ADB pairing, downloads, switching, deletion and mobile network service; not a signed APK55 qualification |
 | Pixel 10 Pro XL / Android 17 | Removable eUICC used in that acceptance | 0.20.0-beta.2 / 50 | Signed upgrade, on-device notification pairing, three app restart/reconnect/profile-read cycles, English/Chinese navigation | Writes and network service; this is a historical result, not an APK55 qualification |
 | Motorola edge 70 / Android 17 | Two Nekoko cards; product revision unknown | 0.20.0-beta.7 / 55 | Signed upgrade with data retained; saved-identity wireless reconnect; computer ADB command and normal Shizuku permission/connection; reads of both cards; automatic confirmation of an earlier uncertain enable; four verified disposable-profile enable/disable operations with automatic wireless/Shizuku reconnect; other card unchanged | Physical USB transport, fresh pairing, new downloads, rename/delete and mobile network service on APK55 |
 
@@ -46,7 +47,7 @@ does not add a phone-model gate to the app.
 | --- | --- | --- |
 | Secure Element AIDL HAL | Registered instances and trusted system interface classes | Management paths where the ROM permits Shell access and card checks pass |
 | Secure Element HIDL HAL | Declared VINTF readers and usable interfaces | Read-only |
-| Telephony | Implemented physical-slot/port Binder API and real Shell identity | Experimental; operation-scoped management, dependent on ROM policy |
+| Telephony | Physical-slot/port Binder API when the ROM implements it; otherwise Android 12-class subscription-id open/transmit/close | Experimental; operation-scoped management, dependent on ROM policy |
 | OMAPI | Framework readers and channels | Retains system/card access rules; operations depend on access and admission |
 
 The connection method (wireless ADB, computer ADB or Shizuku) and card backend

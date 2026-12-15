@@ -30,9 +30,10 @@ when a platform API cannot distinguish missing and denied access.
 
 Check the actual interface declared by that ROM. AIDL comes from the trusted
 installed system SecureElement APK; HIDL readers come from declarations, not
-assumed SIM1/SIM2 names. Telephony requires the implemented physical-slot/port
-methods. Do not broaden hidden-API reflection to arbitrary classes or relax the
-real Shell identity to work around a denial.
+assumed SIM1/SIM2 names. Telephony prefers physical-slot/port methods when
+present, and otherwise uses subscription-id channel APIs. Do not broaden
+hidden-API reflection to arbitrary classes or relax the real Shell identity to
+work around a denial.
 
 A new interface belongs behind the transport boundary. Keep discovery read-only,
 responses bounded and closure explicit. If the ROM denies access, report it;
