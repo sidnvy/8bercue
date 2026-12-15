@@ -71,14 +71,20 @@ final class TelephonySecureElementTransport implements SecureElementTransport {
  public int openLogicalChannel(byte[] aid,byte p2)throws Exception{
   if(channel>0||p2!=0||((lifecycle!=null||download!=null||notification!=null)&&opened))throw new SecurityException("Unexpected logical channel open");
   Object result;
-  if(requestApi==null)result=api.getMethod("iccOpenLogicalChannel",int.class,String.class,String.class,int.class)
-   .invoke(phone,subId,"com.android.shell",TelephonyChannelCodec.aid(aid),0);
-  else{
-   Object request=request();requestApi.getField("aid").set(request,TelephonyChannelCodec.aid(aid));
-   requestApi.getField("p2").setInt(request,0);
-   result=api.getMethod("iccOpenLogicalChannel",requestApi).invoke(phone,request);
+  try{
+   if(requestApi==null)result=api.getMethod("iccOpenLogicalChannel",int.class,String.class,String.class,int.class)
+    .invoke(phone,subId,"com.android.shell",TelephonyChannelCodec.aid(aid),0);
+   else{
+    Object request=request();requestApi.getField("aid").set(request,TelephonyChannelCodec.aid(aid));
+    requestApi.getField("p2").setInt(request,0);
+    result=api.getMethod("iccOpenLogicalChannel",requestApi).invoke(phone,request);
+   }
+  }catch(java.lang.reflect.InvocationTargetException error){
+   Throwable cause=error.getTargetException();
+   if(cause instanceof SecurityException)throw (SecurityException)cause;
+   throw new SecureElementFailure(SecureElementFailure.Reason.CHANNEL_CLEANUP_FAILED);
   }
-  if(result==null)throw new IllegalStateException("No channel result");
+  if(result==null)throw new SecureElementFailure(SecureElementFailure.Reason.CHANNEL_CLEANUP_FAILED);
   int status=(Integer)result.getClass().getMethod("getStatus").invoke(result);
   if(status!=1)throw new java.util.NoSuchElementException("ISD-R channel unavailable");
   channel=(Integer)result.getClass().getMethod("getChannel").invoke(result);

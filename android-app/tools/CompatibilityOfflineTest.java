@@ -66,13 +66,13 @@ public final class CompatibilityOfflineTest {
   public int getStatus(){return status;}public int getChannel(){return channel;}
  }
  public static final class Phone {
-  Request last;Result result=new Result();int frames,cla,command,p3;String data;String reply="9000";boolean failSend,closed,closeOk=true;
-  public Result iccOpenLogicalChannel(Request request){last=request;return result;}
+  Request last;Result result=new Result();int frames,cla,command,p3;String data;String reply="9000";boolean failSend,closed,closeOk=true,failOpen,nullOpen;
+  public Result iccOpenLogicalChannel(Request request){last=request;if(failOpen)throw new IllegalStateException("Synthetic lost open");return nullOpen?null:result;}
   public String iccTransmitApduLogicalChannelByPort(int slot,int port,int channel,int cla,int command,int p1,int p2,int p3,String data){
    check(slot==1&&port==0&&channel==2);frames++;this.cla=cla;this.command=command;this.p3=p3;this.data=data;if(failSend)throw new IllegalStateException("Synthetic lost result");return reply;
   }
   public boolean iccCloseLogicalChannel(Request request){check(request.slotIndex==1&&request.portIndex==0&&request.channel==2);closed=true;return closeOk;}
-  public Result iccOpenLogicalChannel(int subId,String callingPackage,String aid,int p2){last=new Request();last.subId=subId;last.callingPackage=callingPackage;last.aid=aid;last.p2=p2;return result;}
+  public Result iccOpenLogicalChannel(int subId,String callingPackage,String aid,int p2){last=new Request();last.subId=subId;last.callingPackage=callingPackage;last.aid=aid;last.p2=p2;if(failOpen)throw new IllegalStateException("Synthetic lost open");return nullOpen?null:result;}
   public String iccTransmitApduLogicalChannel(int subId,int channel,int cla,int command,int p1,int p2,int p3,String data){check(subId==4&&channel==2);frames++;this.cla=cla;this.command=command;this.p3=p3;this.data=data;if(failSend)throw new IllegalStateException("Synthetic lost result");return reply;}
   public boolean iccCloseLogicalChannel(int subId,int channel){check(subId==4&&channel==2);closed=true;return closeOk;}
  }
@@ -264,6 +264,15 @@ public final class CompatibilityOfflineTest {
   Phone unavailable=new Phone();unavailable.result.status=3;
   try{new TelephonySecureElementTransport(unavailable,Phone.class,Request.class,1,0,token).openLogicalChannel(TelephonyChannelCodec.unhex(TelephonyChannelCodec.ISDR),(byte)0);throw new AssertionError();}
   catch(java.util.NoSuchElementException expected){check(!unavailable.closed);}
+  Phone lostOpen=new Phone();lostOpen.failOpen=true;
+  try{new TelephonySecureElementTransport(lostOpen,Phone.class,Request.class,1,0,token).openLogicalChannel(canonical,(byte)0);throw new AssertionError();}
+  catch(SecureElementFailure expected){check(expected.reason==SecureElementFailure.Reason.CHANNEL_CLEANUP_FAILED);check(!lostOpen.closed);}
+  Phone nullOpen=new Phone();nullOpen.nullOpen=true;
+  try{new TelephonySecureElementTransport(nullOpen,Phone.class,Request.class,1,0,token).openLogicalChannel(canonical,(byte)0);throw new AssertionError();}
+  catch(SecureElementFailure expected){check(expected.reason==SecureElementFailure.Reason.CHANNEL_CLEANUP_FAILED);check(!nullOpen.closed);}
+  Phone lostOpenSub=new Phone();lostOpenSub.failOpen=true;
+  try{new TelephonySecureElementTransport(lostOpenSub,Phone.class,4,token).openLogicalChannel(canonical,(byte)0);throw new AssertionError();}
+  catch(SecureElementFailure expected){check(expected.reason==SecureElementFailure.Reason.CHANNEL_CLEANUP_FAILED);check(!lostOpenSub.closed);}
   Phone legacy=new Phone();
   TelephonySecureElementTransport subscription=new TelephonySecureElementTransport(legacy,Phone.class,4,token);
   check(subscription.openLogicalChannel(canonical,(byte)0)==2);
